@@ -14,6 +14,7 @@ import {
   DialogContentText,
   DialogTitle,
   Divider,
+  FormControlLabel,
   List,
   ListItem,
   ListItemIcon,
@@ -215,9 +216,9 @@ const ManageMessages = () => {
 
   return (
     <Container maxWidth="md" sx={{ py: 2 }}>
-      <Stack direction={{ xs: "column", sm: "row" }} spacing={2} alignItems={{ xs: "flex-start", sm: "center" }} sx={{ mb: 2 }}>
-        <Box sx={{ flexGrow: 1 }}>
-          <Typography variant="h5" sx={{ fontWeight: 600 }}>
+      <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} alignItems="flex-start" sx={{ mb: 2 }}>
+        <Box sx={{ flexGrow: 1, minWidth: 0 }}>
+          <Typography variant="h5" sx={{ fontWeight: 600, lineHeight: 1.3 }}>
             {t("manage_title")}
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
@@ -225,43 +226,67 @@ const ManageMessages = () => {
           </Typography>
         </Box>
         <Button
+          size="small"
           variant="outlined"
           startIcon={<RefreshIcon />}
           onClick={() => setRefreshTick((value) => value + 1)}
           disabled={loading}
+          sx={{ flexShrink: 0, whiteSpace: "nowrap", height: 32 }}
         >
           {t("manage_refresh")}
         </Button>
       </Stack>
-      <Stack direction="row" spacing={1} alignItems="center" sx={{ flexWrap: "wrap", mb: 1 }}>
-        <Chip
-          label={t("manage_filter_all")}
-          color={filter === "all" ? "primary" : "default"}
-          onClick={() => setFilter("all")}
-        />
-        <Chip
-          label={t("manage_filter_files")}
-          color={filter === "files" ? "primary" : "default"}
-          onClick={() => setFilter("files")}
-        />
-        <Box sx={{ flexGrow: 1 }} />
-        <Checkbox
-          checked={allVisibleSelected}
-          indeterminate={someVisibleSelected}
-          onChange={selectAllVisible}
-          disabled={visibleItems.length === 0}
-        />
-        <Typography variant="body2">{t("manage_select_all")}</Typography>
-        <Button
-          variant="contained"
-          color="error"
-          startIcon={<DeleteIcon />}
-          disabled={selectedItems.length === 0 || deleting}
-          onClick={() => setConfirmOpen(true)}
-        >
-          {t("manage_delete_selected", { count: selectedItems.length })}
-        </Button>
-      </Stack>
+      <Box
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          flexWrap: "wrap",
+          gap: 1,
+          mb: 2,
+        }}
+      >
+        <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap" }}>
+          <Chip
+            label={t("manage_filter_all")}
+            color={filter === "all" ? "primary" : "default"}
+            onClick={() => setFilter("all")}
+            sx={{ height: 32 }}
+          />
+          <Chip
+            label={t("manage_filter_files")}
+            color={filter === "files" ? "primary" : "default"}
+            onClick={() => setFilter("files")}
+            sx={{ height: 32 }}
+          />
+        </Stack>
+        <Stack direction="row" spacing={1} alignItems="center" useFlexGap sx={{ ml: "auto", flexWrap: "wrap" }}>
+          <FormControlLabel
+            control={
+              <Checkbox
+                size="small"
+                checked={allVisibleSelected}
+                indeterminate={someVisibleSelected}
+                onChange={selectAllVisible}
+                disabled={visibleItems.length === 0}
+                sx={{ p: 0.5 }}
+              />
+            }
+            label={<Typography variant="body2">{t("manage_select_all")}</Typography>}
+            sx={{ m: 0, mr: 0.5, whiteSpace: "nowrap" }}
+          />
+          <Button
+            size="small"
+            variant="contained"
+            color="error"
+            startIcon={<DeleteIcon />}
+            disabled={selectedItems.length === 0 || deleting}
+            onClick={() => setConfirmOpen(true)}
+            sx={{ whiteSpace: "nowrap", height: 32 }}
+          >
+            {t("manage_delete_selected", { count: selectedItems.length })}
+          </Button>
+        </Stack>
+      </Box>
       {error && (
         <Alert severity="error" sx={{ mb: 2 }}>
           {t("manage_load_error", { error })}
@@ -296,13 +321,15 @@ const ManageMessages = () => {
         const visibleGroupItems = group.messages.filter((m) => (filter === "files" ? Boolean(m.attachment?.url) : true));
         return (
           <Card key={group.subscription.id} sx={{ mb: 2 }}>
-            <CardContent sx={{ pb: 1 }}>
+            <CardContent sx={{ pb: 0.5, pt: 1.5 }}>
               <Stack direction="row" alignItems="center" spacing={1}>
                 <Checkbox
+                  size="small"
                   checked={allGroupSelected}
                   indeterminate={someGroupSelected}
                   onChange={toggleGroup}
                   disabled={groupKeys.length === 0}
+                  sx={{ p: 0.5 }}
                 />
                 <Box sx={{ flexGrow: 1, minWidth: 0 }}>
                   <Typography variant="subtitle1" sx={{ fontWeight: 600 }} noWrap>
@@ -330,9 +357,9 @@ const ManageMessages = () => {
                       : m.message;
                   return (
                     <React.Fragment key={m.id}>
-                      <ListItem disableGutters sx={{ alignItems: "flex-start", px: 2 }}>
-                        <ListItemIcon sx={{ minWidth: 36 }}>
-                          <Checkbox checked={selected.has(key)} onChange={() => toggle(key)} />
+                      <ListItem disableGutters sx={{ alignItems: "flex-start", px: 2, py: 0.5 }}>
+                        <ListItemIcon sx={{ minWidth: 32, mt: 0.25 }}>
+                          <Checkbox size="small" checked={selected.has(key)} onChange={() => toggle(key)} sx={{ p: 0.5 }} />
                         </ListItemIcon>
                         <ListItemText
                           primary={
