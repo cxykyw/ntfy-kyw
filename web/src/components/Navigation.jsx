@@ -32,6 +32,7 @@ import MoreVert from "@mui/icons-material/MoreVert";
 import NotificationsOffOutlined from "@mui/icons-material/NotificationsOffOutlined";
 import Send from "@mui/icons-material/Send";
 import ArticleIcon from "@mui/icons-material/Article";
+import FolderIcon from "@mui/icons-material/Folder";
 import { Trans, useTranslation } from "react-i18next";
 import CelebrationIcon from "@mui/icons-material/Celebration";
 import SubscribeDialog from "./SubscribeDialog";
@@ -181,6 +182,14 @@ const NavList = (props) => {
               <Person />
             </ListItemIcon>
             <ListItemText primary={t("nav_button_account")} />
+          </ListItemButton>
+        )}
+        {session.exists() && isAdmin && (
+          <ListItemButton onClick={() => navigate(routes.manage)} selected={location.pathname === routes.manage}>
+            <ListItemIcon>
+              <FolderIcon />
+            </ListItemIcon>
+            <ListItemText primary={t("nav_button_manage_messages")} />
           </ListItemButton>
         )}
         <ListItemButton onClick={() => navigate(routes.settings)} selected={location.pathname === routes.settings}>

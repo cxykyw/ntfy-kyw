@@ -6,6 +6,7 @@ const routes = {
   login: "/login",
   signup: "/signup",
   account: "/account",
+  manage: "/manage",
   settings: "/settings",
   passwordResetRequest: "/reset-password",
   passwordReset: "/account/password/reset/:token",

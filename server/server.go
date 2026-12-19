@@ -1300,6 +1300,22 @@ func (s *Server) handleActionMessage(w http.ResponseWriter, r *http.Request, v *
 	m.Sender = v.IP()
 	m.User = v.MaybeUserID()
 	m.Expires = time.Unix(m.Time, 0).Add(v.Limits().MessageExpiryDuration).Unix()
+	// Admin-initiated delete is a real delete: remove the original message(s) and their attachment
+	// files immediately, before notifying clients. Non-admin clients keep the upstream behavior of
+	// only publishing the message_delete event.
+	if event == model.MessageDeleteEvent {
+		if u := v.User(); u != nil && u.IsAdmin() {
+			deletedIDs, err := s.messageCache.DeleteMessagesBySequenceID(t.ID, sequenceID)
+			if err != nil {
+				return err
+			}
+			if s.attachment != nil && len(deletedIDs) > 0 {
+				if err := s.attachment.Remove(deletedIDs...); err != nil {
+					logvrm(v, r, m).Tag(tagPublish).Err(err).Warn("Error removing attachments for deleted messages")
+				}
+			}
+		}
+	}
 	// Publish to subscribers, Firebase (for Android clients), and web push endpoints
 	if err := s.dispatch(v, t, m, dispatchOpts{firebase: true, webPush: true}); err != nil {
 		return err

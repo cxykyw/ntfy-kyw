@@ -55,6 +55,8 @@ type queries struct {
 	insertMessages                   func(tx *sql.Tx, ms []*model.Message) error // Writes a batch of messages in as few statements as possible
 	selectScheduledMessageIDsBySeqID string
 	deleteScheduledBySequenceID      string
+	selectMessageIDsBySeqID          string
+	deleteMessagesBySeqID            string
 	updateMessagesForTopicExpiry     string
 	selectMessagesByID               string
 	selectMessagesSinceTime          string
@@ -502,6 +504,29 @@ func (c *Cache) DeleteScheduledBySequenceID(topic, sequenceID string) ([]string,
 		}
 		rows.Close() // Close rows before executing delete in same transaction
 		if _, err := tx.Exec(c.queries.deleteScheduledBySequenceID, topic, sequenceID); err != nil {
+			return nil, err
+		}
+		return ids, nil
+	})
+}
+
+// DeleteMessagesBySequenceID deletes all regular messages (event=message) in the given topic with the
+// given sequence ID, and returns their message IDs so the caller can clean up attachment files.
+func (c *Cache) DeleteMessagesBySequenceID(topic, sequenceID string) ([]string, error) {
+	c.maybeLock()
+	defer c.maybeUnlock()
+	return db.QueryTx(c.db, func(tx *sql.Tx) ([]string, error) {
+		rows, err := tx.Query(c.queries.selectMessageIDsBySeqID, topic, sequenceID)
+		if err != nil {
+			return nil, err
+		}
+		defer rows.Close()
+		ids, err := readStrings(rows)
+		if err != nil {
+			return nil, err
+		}
+		rows.Close() // Close rows before executing delete in same transaction
+		if _, err := tx.Exec(c.queries.deleteMessagesBySeqID, topic, sequenceID); err != nil {
 			return nil, err
 		}
 		return ids, nil

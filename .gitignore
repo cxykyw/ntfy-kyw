@@ -21,3 +21,5 @@ web/test-results/
 web/playwright-report/
 venv/
 cmd/key-file.yaml
+
+build-image/

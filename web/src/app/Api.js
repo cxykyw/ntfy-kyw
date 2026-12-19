@@ -29,6 +29,16 @@ class Api {
     return messages;
   }
 
+  async deleteMessage(baseUrl, topic, sequenceId) {
+    const user = await userManager.get(baseUrl);
+    const url = `${topicUrl(baseUrl, topic)}/${encodeURIComponent(sequenceId)}`;
+    console.log(`[Api] Deleting message ${sequenceId} from ${topicShortUrl(baseUrl, topic)}`);
+    await fetchOrThrow(url, {
+      method: "DELETE",
+      headers: maybeWithAuth({}, user),
+    });
+  }
+
   async publish(baseUrl, topic, message, options) {
     const user = await userManager.get(baseUrl);
     console.log(`[Api] Publishing message to ${topicUrl(baseUrl, topic)}`);
